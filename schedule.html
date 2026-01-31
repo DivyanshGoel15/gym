@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule | IronForge Fitness</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. SHARED CSS --- */
+        :root {
+            --bg-body: #050505;
+            --bg-card: #121212;
+            --accent: #FF3B30;
+            --accent-glow: rgba(255, 59, 48, 0.4);
+            --text-white: #ffffff;
+            --text-gray: #a1a1a1;
+            --font-head: 'Teko', sans-serif;
+            --font-body: 'Manrope', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-white);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 1px; line-height: 1.1; }
+        h1 { font-size: 5rem; font-weight: 600; margin-bottom: 20px; }
+        h2 { font-size: 3.5rem; margin-bottom: 15px; }
+        p { color: var(--text-gray); font-size: 1.1rem; max-width: 600px; margin-bottom: 20px; }
+        
+        .text-accent { color: var(--accent); }
+        .text-outline { -webkit-text-stroke: 1px #fff; color: transparent; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .section-pad { padding: 100px 0; }
+        .text-center { text-align: center; }
+
+        .btn {
+            padding: 10px 25px;
+            font-family: var(--font-body);
+            font-weight: 700;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: var(--transition);
+            display: inline-block;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary {
+            background: var(--accent); color: #fff; border: 1px solid var(--accent);
+        }
+        .btn-primary:hover { background: transparent; color: var(--accent); }
+        .btn-sm { padding: 8px 20px; font-size: 0.8rem; }
+
+        /* Nav */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            padding: 20px 0;
+            background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .nav-wrapper { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: var(--font-head); font-size: 2.2rem; font-weight: 700; color: #fff; text-decoration: none; }
+        .logo i { color: var(--accent); margin-right: 5px; transform: rotate(-45deg); }
+        .nav-links { list-style: none; display: flex; gap: 40px; }
+        .nav-links a { color: var(--text-gray); text-decoration: none; font-weight: 500; transition: 0.3s; }
+        .nav-links a:hover { color: #fff; }
+        .auth-buttons { display: flex; gap: 20px; align-items: center; }
+        .menu-toggle { display: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+
+        /* --- 2. SCHEDULE SPECIFIC CSS --- */
+        
+        .schedule-hero {
+            height: 50vh;
+            display: flex; align-items: center; justify-content: center;
+            background: url('https://images.unsplash.com/photo-1534258936925-c48947387603?q=80&w=1470&auto=format&fit=crop') center/cover no-repeat;
+            position: relative;
+        }
+        .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); }
+
+        /* Day Tabs */
+        .day-tabs {
+            display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;
+            margin-bottom: 50px;
+        }
+        .day-tab {
+            padding: 15px 30px;
+            background: #1a1a1a;
+            color: #888;
+            font-family: var(--font-head);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+        .day-tab:hover { color: #fff; background: #222; }
+        .day-tab.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        /* Schedule List */
+        .schedule-list { max-width: 1000px; margin: 0 auto; min-height: 400px; }
+        
+        .class-card {
+            background: var(--bg-card);
+            border: 1px solid #222;
+            padding: 25px;
+            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr 1fr;
+            align-items: center;
+            border-radius: 4px;
+            transition: 0.3s;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .class-card:hover {
+            border-color: var(--accent);
+            transform: translateX(5px);
+        }
+        
+        .class-time { font-family: var(--font-head); font-size: 1.5rem; color: #fff; }
+        .class-info h4 { font-size: 1.4rem; color: #fff; margin-bottom: 5px; }
+        .class-info span { font-size: 0.9rem; color: var(--text-gray); }
+        .trainer-name { color: var(--accent); font-weight: 600; }
+        
+        /* Keyframes for tab switching */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Footer */
+        footer { background: #000; padding: 80px 0 20px; border-top: 1px solid #1a1a1a; }
+        .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 40px; }
+        .socials a { color: #fff; margin-right: 15px; }
+        .copyright { text-align: center; border-top: 1px solid #1a1a1a; padding-top: 30px; margin-top: 50px; color: #444; font-size: 0.9rem; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .class-card { grid-template-columns: 1fr; gap: 15px; text-align: center; }
+            .day-tabs { gap: 5px; }
+            .day-tab { padding: 10px 15px; font-size: 1.2rem; }
+            .nav-links, .auth-buttons { display: none; }
+            .menu-toggle { display: block; }
+            h1 { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="navbar">
+        <div class="container nav-wrapper">
+            <a href="index.html" class="logo">
+                <i class="fas fa-dumbbell"></i> IRON<span class="text-accent">FORGE</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="about.html">The Facility</a></li>
+                <li><a href="programs.html">Programs</a></li>
+                <li><a href="schedule.html" style="color:#fff;">Timetable</a></li>
+                <li><a href="pricing.html">Membership</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <a href="login.html" style="color:white; text-decoration:none;">Login</a>
+                <a href="signup.html" class="btn btn-primary">Join Now</a>
+            </div>
+            <div class="menu-toggle"><i class="fas fa-bars"></i></div>
+        </div>
+    </nav>
+
+    <header class="schedule-hero">
+        <div class="overlay"></div>
+        <div class="container text-center" style="position: relative; z-index: 2;">
+            <p class="text-accent" style="font-weight: 700; letter-spacing: 2px;">PLAN YOUR GRIND</p>
+            <h1>CLASS <span class="text-outline">TIMETABLE</span></h1>
+        </div>
+    </header>
+
+    <section class="section-pad">
+        <div class="container">
+            
+            <div class="day-tabs">
+                <div class="day-tab active" onclick="filterSchedule('mon', this)">MON</div>
+                <div class="day-tab" onclick="filterSchedule('tue', this)">TUE</div>
+                <div class="day-tab" onclick="filterSchedule('wed', this)">WED</div>
+                <div class="day-tab" onclick="filterSchedule('thu', this)">THU</div>
+                <div class="day-tab" onclick="filterSchedule('fri', this)">FRI</div>
+                <div class="day-tab" onclick="filterSchedule('sat', this)">SAT</div>
+            </div>
+
+            <div class="schedule-list" id="schedule-container">
+                
+                <div class="class-card mon">
+                    <div class="class-time">06:00 <span style="font-size:1rem; color:#666;">AM</span></div>
+                    <div class="class-info">
+                        <h4>Morning HIIT</h4>
+                        <span>High Intensity Cardio</span>
+                    </div>
+                    <div class="trainer-name">Mike Ross</div>
+                    <div class="text-center"><a href="#" class="btn btn-primary btn-sm">Join</a></div>
+                </div>
+
+                <div class="class-card mon">
+                    <div class="class-time">18:00 <span style="font-size:1rem; color:#666;">PM</span></div>
+                    <div class="class-info">
+                        <h4>Powerlifting</h4>
+                        <span>Strength & Technique</span>
+                    </div>
+                    <div class="trainer-name">Sarah C.</div>
+                    <div class="text-center"><a href="#" class="btn btn-primary btn-sm">Join</a></div>
+                </div>
+
+                <div class="class-card mon">
+                    <div class="class-time">19:30 <span style="font-size:1rem; color:#666;">PM</span></div>
+                    <div class="class-info">
+                        <h4>Yoga Flow</h4>
+                        <span>Mobility & Recovery</span>
+                    </div>
+                    <div class="trainer-name">Emma W.</div>
+                    <div class="text-center"><a href="#" class="btn btn-primary btn-sm">Join</a></div>
+                </div>
+
+                <div class="class-card tue" style="display:none;">
+                    <div class="class-time">07:00 <span style="font-size:1rem; color:#666;">AM</span></div>
+                    <div class="class-info">
+                        <h4>CrossFit WOD</h4>
+                        <span>Functional Fitness</span>
+                    </div>
+                    <div class="trainer-name">Alex S.</div>
+                    <div class="text-center"><a href="#" class="btn btn-primary btn-sm">Join</a></div>
+                </div>
+
+                <div class="class-card tue" style="display:none;">
+                    <div class="class-time">18:00 <span style="font-size:1rem; color:#666;">PM</span></div>
+                    <div class="class-info">
+                        <h4>Upper Body Hypertrophy</h4>
+                        <span>Muscle Building</span>
+                    </div>
+                    <div class="trainer-name">Mike Ross</div>
+                    <div class="text-center"><a href="#" class="btn btn-primary btn-sm">Join</a></div>
+                </div>
+
+                <div class="class-card wed" style="display:none;">
+                    <div class="class-time">06:00 <span style="font-size:1rem; color:#666;">AM</span></div>
+                    <div class="class-info">
+                        <h4>Cardio Burn</h4>
+                        <span>Endurance</span>
+                    </div>
+                    <div class="trainer-name">Emma W.</div>
+                    <div class="text-center"><a href="#" class="btn btn-primary btn-sm">Join</a></div>
+                </div>
+                
+                <div class="class-card wed" style="display:none;">
+                    <div class="class-time">19:00 <span style="font-size:1rem; color:#666;">PM</span></div>
+                    <div class="class-info">
+                        <h4>Leg Day Destruction</h4>
+                        <span>Lower Body Strength</span>
+                    </div>
+                    <div class="trainer-name">Sarah C.</div>
+                    <div class="text-center"><a href="#" class="btn btn-primary btn-sm">Full</a></div>
+                </div>
+
+                <div class="class-card thu" style="display:none;">
+                    <div class="class-time">08:00 <span style="font-size:1rem; color:#666;">AM</span></div>
+                    <div class="class-info">
+                        <h4>Mobility Masterclass</h4>
+                        <span>Recovery</span>
+                    </div>
+                    <div class="trainer-name">Emma W.</div>
+                    <div class="text-center"><a href="#" class="btn btn-primary btn-sm">Join</a></div>
+                </div>
+
+                <div class="class-card fri" style="display:none;">
+                    <div class="class-time">17:00 <span style="font-size:1rem; color:#666;">PM</span></div>
+                    <div class="class-info">
+                        <h4>Friday Night Lights</h4>
+                        <span>Group Competition</span>
+                    </div>
+                    <div class="trainer-name">All Coaches</div>
+                    <div class="text-center"><a href="#" class="btn btn-primary btn-sm">Join</a></div>
+                </div>
+
+                <div class="class-card sat" style="display:none;">
+                    <div class="class-time">09:00 <span style="font-size:1rem; color:#666;">AM</span></div>
+                    <div class="class-info">
+                        <h4>Weekend Warriors</h4>
+                        <span>Full Body Circuit</span>
+                    </div>
+                    <div class="trainer-name">Alex S.</div>
+                    <div class="text-center"><a href="#" class="btn btn-primary btn-sm">Join</a></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="#" class="logo" style="font-size: 1.8rem;">IRON<span class="text-accent">FORGE</span></a>
+                    <p style="font-size: 0.9rem; margin-top: 10px;">The premier destination for those serious about fitness.</p>
+                </div>
+                <div>
+                    <h4 style="color:#fff;">EXPLORE</h4>
+                    <p><a href="index.html" style="color:#888; text-decoration:none;">Home</a></p>
+                    <p><a href="about.html" style="color:#888; text-decoration:none;">Facility</a></p>
+                </div>
+                <div>
+                    <h4 style="color:#fff;">MEMBERS</h4>
+                    <p><a href="login.html" style="color:#888; text-decoration:none;">Login</a></p>
+                    <p><a href="signup.html" style="color:#888; text-decoration:none;">Join</a></p>
+                </div>
+                <div>
+                    <h4 style="color:#fff;">CONTACT</h4>
+                    <p style="color:#888;">123 Iron Blvd, Metro City</p>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2025 IronForge Fitness. Built for Performance.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function filterSchedule(day, element) {
+            // 1. Hide all cards
+            let cards = document.querySelectorAll('.class-card');
+            cards.forEach(card => {
+                card.style.display = 'none';
+            });
+
+            // 2. Show select day cards
+            let selectedCards = document.querySelectorAll('.' + day);
+            if(selectedCards.length > 0) {
+                selectedCards.forEach(card => {
+                    card.style.display = 'grid'; // Maintain grid layout
+                    // Mobile reset check
+                    if(window.innerWidth <= 768) {
+                        card.style.display = 'grid'; // Grid handles column drop automatically
+                    }
+                });
+            } else {
+                // Optional: Show "No classes" message
+            }
+
+            // 3. Update active tab styling
+            let tabs = document.querySelectorAll('.day-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        // Mobile Menu Logic
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        const authButtons = document.querySelector('.auth-buttons');
+
+        menuToggle.addEventListener('click', () => {
+            if(navLinks.style.display === 'flex') {
+                navLinks.style.display = 'none';
+                authButtons.style.display = 'none';
+            } else {
+                navLinks.style.display = 'flex';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.position = 'absolute';
+                navLinks.style.top = '70px';
+                navLinks.style.left = '0';
+                navLinks.style.width = '100%';
+                navLinks.style.background = '#050505';
+                navLinks.style.padding = '20px';
+                authButtons.style.display = 'flex';
+                authButtons.style.flexDirection = 'column';
+                authButtons.style.position = 'absolute';
+                authButtons.style.top = '250px'; 
+                authButtons.style.width = '100%';
+                authButtons.style.left = '0';
+                authButtons.style.padding = '0 20px';
+            }
+        });
+    </script>
+</body>
+</html>

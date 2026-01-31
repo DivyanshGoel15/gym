@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Dashboard | IronForge Fitness</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. SHARED CSS (Consistent Theme) --- */
+        :root {
+            --bg-body: #050505;
+            --bg-card: #121212;
+            --accent: #FF3B30;
+            --accent-glow: rgba(255, 59, 48, 0.4);
+            --text-white: #ffffff;
+            --text-gray: #a1a1a1;
+            --font-head: 'Teko', sans-serif;
+            --font-body: 'Manrope', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg-body); color: var(--text-white); font-family: var(--font-body); }
+
+        /* Navbar */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 40px; background: #000; border-bottom: 1px solid #222;
+        }
+        .logo { font-family: var(--font-head); font-size: 1.8rem; font-weight: 700; color: #fff; text-decoration: none; }
+        .logo i { color: var(--accent); margin-right: 5px; transform: rotate(-45deg); }
+        .user-menu { display: flex; align-items: center; gap: 20px; }
+        .user-name { font-weight: 600; }
+        .btn-logout { color: var(--text-gray); text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
+        .btn-logout:hover { color: #fff; }
+
+        /* Dashboard Layout */
+        .dash-container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .welcome-header { margin-bottom: 40px; }
+        .welcome-header h1 { font-family: var(--font-head); font-size: 3rem; margin-bottom: 5px; }
+        
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px; margin-bottom: 40px;
+        }
+
+        /* --- THE STREAK CARD (The Hero Feature) --- */
+        .stat-card {
+            background: var(--bg-card); border: 1px solid #222; border-radius: 8px;
+            padding: 30px; position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .stat-card.streak-active { border-color: var(--accent); box-shadow: 0 0 20px rgba(255, 59, 48, 0.1); }
+        
+        .stat-info h3 { font-size: 1rem; color: var(--text-gray); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .stat-info .number { font-family: var(--font-head); font-size: 4rem; line-height: 1; font-weight: 600; color: #fff; }
+        
+        /* Animated Fire Icon */
+        .fire-icon {
+            font-size: 4rem; color: #333; transition: 0.5s;
+        }
+        .streak-active .fire-icon {
+            color: var(--accent);
+            animation: pulse 2s infinite;
+            filter: drop-shadow(0 0 10px var(--accent));
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- SCANNER SECTION --- */
+        .scanner-section {
+            background: linear-gradient(45deg, #1a1a1a, #0d0d0d);
+            border-radius: 8px; padding: 50px; text-align: center;
+            border: 1px solid #333;
+        }
+        .scan-btn {
+            background: var(--accent); color: #fff; border: none;
+            padding: 20px 50px; font-size: 1.2rem; font-family: var(--font-head);
+            text-transform: uppercase; font-weight: 700; letter-spacing: 1px;
+            border-radius: 50px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 10px 30px rgba(255, 59, 48, 0.3);
+            display: inline-flex; align-items: center; gap: 15px;
+        }
+        .scan-btn:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(255, 59, 48, 0.5); }
+        .scan-btn:active { transform: scale(0.95); }
+
+        /* History List */
+        .history-list { margin-top: 40px; }
+        .history-item {
+            display: flex; justify-content: space-between; padding: 15px 0;
+            border-bottom: 1px solid #222; color: var(--text-gray);
+        }
+        .history-item span.date { color: #fff; font-weight: 500; }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .scan-btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo"><i class="fas fa-dumbbell"></i> IRON<span class="text-accent">FORGE</span></a>
+        <div class="user-menu">
+            <span class="user-name">Welcome, <span class="text-accent">John</span></span>
+            <a href="login.html" class="btn-logout" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dash-container">
+        
+        <div class="welcome-header">
+            <p class="text-accent">TODAY IS <span id="currentDate"></span></p>
+            <h1>YOUR DASHBOARD</h1>
+        </div>
+
+        <div class="stats-grid">
+            
+            <div class="stat-card streak-active" id="streakCard">
+                <div class="stat-info">
+                    <h3>Current Streak</h3>
+                    <div class="number"><span id="streakCount">0</span> DAYS</div>
+                    <p style="font-size: 0.85rem; color: #666; margin-top: 5px;">Keep the fire burning!</p>
+                </div>
+                <div class="fire-icon">
+                    <i class="fas fa-fire"></i>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Total Check-ins</h3>
+                    <div class="number" id="totalVisits">0</div>
+                </div>
+                <div style="font-size: 3rem; color: #333;">
+                    <i class="fas fa-history"></i>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Membership</h3>
+                    <div class="number" style="font-size: 2.5rem;">ELITE</div>
+                    <p style="font-size: 0.85rem; color: var(--accent); margin-top: 5px;">Active until Dec 2025</p>
+                </div>
+                <div style="font-size: 3rem; color: #333;">
+                    <i class="fas fa-id-card"></i>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="scanner-section">
+            <h2 style="font-family: var(--font-head); margin-bottom: 20px;">READY TO TRAIN?</h2>
+            <p style="color: #888; margin-bottom: 30px; max-width: 500px; margin-left: auto; margin-right: auto;">
+                Scan the QR code located at the front desk to log your attendance and keep your streak alive.
+            </p>
+            
+            <button class="scan-btn" onclick="simulateScan()">
+                <i class="fas fa-qrcode"></i> SCAN CHECK-IN
+            </button>
+            <p id="scanMessage" style="margin-top: 20px; height: 20px; color: var(--accent); font-weight: bold;"></p>
+        </div>
+
+        <div class="history-list">
+            <h3 style="font-family: var(--font-head); margin-bottom: 20px; font-size: 1.5rem;">RECENT ACTIVITY</h3>
+            <div id="activityLog">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. CONFIGURATION ---
+        const USER_DB_KEY = 'ironforge_user_data';
+
+        // --- 2. INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set Today's Date in Header
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-US', options).toUpperCase();
+
+            // Load Data
+            loadUserData();
+        });
+
+        // --- 3. DATABASE LOGIC (SIMULATED) ---
+        function loadUserData() {
+            let data = JSON.parse(localStorage.getItem(USER_DB_KEY));
+
+            // If no user exists, create a default one
+            if (!data) {
+                data = {
+                    name: 'John Doe',
+                    streak: 0,
+                    totalVisits: 0,
+                    lastVisit: null, // format: 'YYYY-MM-DD'
+                    history: []
+                };
+                localStorage.setItem(USER_DB_KEY, JSON.stringify(data));
+            }
+
+            updateUI(data);
+        }
+
+        // --- 4. QR SCAN LOGIC ---
+        function simulateScan() {
+            const msg = document.getElementById('scanMessage');
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0]; // "2023-10-27"
+
+            let data = JSON.parse(localStorage.getItem(USER_DB_KEY));
+
+            // Animation effect
+            msg.style.color = '#fff';
+            msg.innerText = "Scanning...";
+
+            setTimeout(() => {
+                // A. Check if already scanned today
+                if (data.lastVisit === todayStr) {
+                    msg.style.color = '#ffcc00'; // Yellow warning
+                    msg.innerText = "You have already checked in today!";
+                    return;
+                }
+
+                // B. Calculate Streak Logic
+                const yesterday = new Date(now);
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+                if (data.lastVisit === yesterdayStr) {
+                    // Scanned yesterday? Increment streak
+                    data.streak += 1;
+                } else {
+                    // Missed a day? Reset to 1
+                    data.streak = 1;
+                }
+
+                // C. Update Data
+                data.lastVisit = todayStr;
+                data.totalVisits += 1;
+                data.history.unshift({ date: todayStr, time: now.toLocaleTimeString() });
+
+                // D. Save & Update UI
+                localStorage.setItem(USER_DB_KEY, JSON.stringify(data));
+                updateUI(data);
+
+                // Success Message
+                msg.style.color = '#00ff00'; // Green success
+                msg.innerText = "CHECK-IN SUCCESSFUL! STREAK UPDATED.";
+
+            }, 1000); // 1 second fake delay for realism
+        }
+
+        // --- 5. UI UPDATER ---
+        function updateUI(data) {
+            // Update Numbers
+            document.getElementById('streakCount').innerText = data.streak;
+            document.getElementById('totalVisits').innerText = data.totalVisits;
+
+            // Handle Fire Animation
+            const streakCard = document.getElementById('streakCard');
+            if(data.streak > 0) {
+                streakCard.classList.add('streak-active');
+            } else {
+                streakCard.classList.remove('streak-active');
+            }
+
+            // Populate History (Last 5)
+            const logContainer = document.getElementById('activityLog');
+            logContainer.innerHTML = ''; // Clear current
+            
+            data.history.slice(0, 5).forEach(entry => {
+                const item = `
+                    <div class="history-item">
+                        <span class="date">${entry.date}</span>
+                        <span>Checked in at ${entry.time}</span>
+                    </div>
+                `;
+                logContainer.innerHTML += item;
+            });
+        }
+
+        function logout() {
+            // Simple redirect
+            alert("Logging out...");
+        }
+    </script>
+
+</body>
+</html>

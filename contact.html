@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | IronForge Fitness</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. SHARED CSS --- */
+        :root {
+            --bg-body: #050505;
+            --bg-card: #121212;
+            --accent: #FF3B30;
+            --accent-glow: rgba(255, 59, 48, 0.4);
+            --text-white: #ffffff;
+            --text-gray: #a1a1a1;
+            --font-head: 'Teko', sans-serif;
+            --font-body: 'Manrope', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-white);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 1px; line-height: 1.1; }
+        h1 { font-size: 5rem; font-weight: 600; margin-bottom: 20px; }
+        h2 { font-size: 3.5rem; margin-bottom: 15px; }
+        h3 { font-size: 1.8rem; font-weight: 500; margin-bottom: 10px; }
+        p { color: var(--text-gray); font-size: 1.1rem; max-width: 600px; margin-bottom: 20px; }
+        
+        .text-accent { color: var(--accent); }
+        .text-outline { -webkit-text-stroke: 1px #fff; color: transparent; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .section-pad { padding: 100px 0; }
+        .text-center { text-align: center; }
+
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .btn {
+            padding: 14px 36px;
+            font-family: var(--font-body);
+            font-weight: 700;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: var(--transition);
+            display: inline-block;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary {
+            background: var(--accent); color: #fff; border: 1px solid var(--accent);
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .btn-primary:hover { background: transparent; color: var(--accent); transform: translateY(-2px); }
+
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            padding: 20px 0;
+            background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .nav-wrapper { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: var(--font-head); font-size: 2.2rem; font-weight: 700; color: #fff; text-decoration: none; }
+        .logo i { color: var(--accent); margin-right: 5px; transform: rotate(-45deg); }
+        .nav-links { list-style: none; display: flex; gap: 40px; }
+        .nav-links a { color: var(--text-gray); text-decoration: none; font-weight: 500; transition: 0.3s; }
+        .nav-links a:hover { color: #fff; }
+        .auth-buttons { display: flex; gap: 20px; align-items: center; }
+        .menu-toggle { display: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+
+        /* --- 2. CONTACT SPECIFIC STYLES --- */
+
+        /* Hero */
+        .contact-hero {
+            height: 50vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: url('https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?q=80&w=1469&auto=format&fit=crop') center/cover no-repeat;
+            position: relative;
+        }
+        .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); }
+
+        /* Layout Grid */
+        .contact-grid {
+            display: grid; grid-template-columns: 1fr 1.5fr; gap: 60px;
+        }
+
+        /* Info Side (Left) */
+        .info-box { margin-bottom: 40px; }
+        .info-box h4 { font-size: 1.4rem; color: #fff; margin-bottom: 10px; }
+        .info-box p { margin-bottom: 5px; display: flex; align-items: center; }
+        .info-box i { color: var(--accent); width: 25px; margin-right: 10px; }
+        
+        .map-container {
+            width: 100%; height: 300px; border-radius: 4px; overflow: hidden; margin-top: 30px;
+            border: 1px solid #222;
+        }
+        /* CSS Trick to make Google Maps look Dark Mode */
+        .map-container iframe {
+            width: 100%; height: 100%; border: 0;
+            filter: grayscale(100%) invert(92%) contrast(83%);
+        }
+
+        /* Form Side (Right) */
+        .contact-form {
+            background: var(--bg-card);
+            padding: 50px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .form-group { margin-bottom: 25px; }
+        .form-label { display: block; margin-bottom: 8px; color: #fff; font-weight: 500; font-size: 0.9rem; }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            background: #050505;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 4px;
+            font-family: var(--font-body);
+            transition: 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(255, 59, 48, 0.1);
+        }
+        
+        textarea.form-control { resize: vertical; min-height: 120px; }
+
+        /* FAQ Section */
+        .faq-item {
+            border-bottom: 1px solid #222;
+            padding: 20px 0;
+        }
+        .faq-question {
+            font-family: var(--font-head); font-size: 1.5rem; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .faq-answer {
+            max-height: 0; overflow: hidden; transition: 0.4s; color: var(--text-gray);
+        }
+        .faq-item.active .faq-answer { max-height: 200px; margin-top: 15px; }
+        .faq-item.active i { transform: rotate(180deg); }
+
+        /* Footer */
+        footer { background: #000; padding: 80px 0 20px; border-top: 1px solid #1a1a1a; }
+        .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 40px; }
+        .socials a { color: #fff; margin-right: 15px; }
+        .copyright { text-align: center; border-top: 1px solid #1a1a1a; padding-top: 30px; margin-top: 50px; color: #444; font-size: 0.9rem; }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .contact-grid { grid-template-columns: 1fr; }
+            .nav-links, .auth-buttons { display: none; }
+            .menu-toggle { display: block; }
+            .contact-form { padding: 30px; }
+            h1 { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="navbar">
+        <div class="container nav-wrapper">
+            <a href="index.html" class="logo">
+                <i class="fas fa-dumbbell"></i> IRON<span class="text-accent">FORGE</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="about.html">The Facility</a></li>
+                <li><a href="programs.html">Programs</a></li>
+                <li><a href="schedule.html">Timetable</a></li>
+                <li><a href="pricing.html">Membership</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <a href="login.html" style="color:white; text-decoration:none;">Login</a>
+                <a href="signup.html" class="btn btn-primary">Join Now</a>
+            </div>
+            <div class="menu-toggle"><i class="fas fa-bars"></i></div>
+        </div>
+    </nav>
+
+    <header class="contact-hero">
+        <div class="overlay"></div>
+        <div class="container text-center" style="position: relative; z-index: 2;">
+            <p class="text-accent" style="font-weight: 700; letter-spacing: 2px;">START YOUR JOURNEY</p>
+            <h1>GET IN <span class="text-outline">TOUCH</span></h1>
+        </div>
+    </header>
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="contact-grid reveal">
+                
+                <div class="contact-info">
+                    <h2>VISIT <span class="text-accent">US</span></h2>
+                    <p>We are located in the heart of the industrial district. Look for the black steel gates.</p>
+                    
+                    <div class="info-box">
+                        <h4>Address</h4>
+                        <p><i class="fas fa-map-marker-alt"></i> 123 Iron Forge Blvd, Metro City, NY 10012</p>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>Contacts</h4>
+                        <p><i class="fas fa-phone-alt"></i> +1 (555) 123-4567</p>
+                        <p><i class="fas fa-envelope"></i> hello@ironforge.com</p>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>Opening Hours</h4>
+                        <p><i class="far fa-clock"></i> Mon-Fri: 05:00 AM - 11:00 PM</p>
+                        <p><i class="far fa-clock"></i> Sat-Sun: 07:00 AM - 09:00 PM</p>
+                    </div>
+
+                    <div class="map-container">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.184133748956!2d-73.9877312845941!3d40.75797467932688!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25855c6480299%3A0x55194ec5a1ae072e!2sTimes%20Square!5e0!3m2!1sen!2sus!4v1626182236542!5m2!1sen!2sus" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+
+                <div class="form-wrapper">
+                    <form class="contact-form">
+                        <h3 style="margin-bottom: 30px;">SEND A MESSAGE</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" placeholder="John Doe" required>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div class="form-group">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" class="form-control" placeholder="john@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" placeholder="(555) 000-0000">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Primary Goal</label>
+                            <select class="form-control">
+                                <option>Muscle Building (Hypertrophy)</option>
+                                <option>Weight Loss</option>
+                                <option>Strength & Powerlifting</option>
+                                <option>General Fitness</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Message</label>
+                            <textarea class="form-control" placeholder="Tell us about your fitness history..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Inquiry</button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="section-pad" style="background: #0f0f0f;">
+        <div class="container">
+            <div class="text-center" style="margin-bottom: 50px;">
+                <h2>FREQUENTLY ASKED <span class="text-accent">QUESTIONS</span></h2>
+            </div>
+            
+            <div style="max-width: 800px; margin: 0 auto;" class="reveal">
+                <div class="faq-item active" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        Is there a joining fee? <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>We charge a one-time activation fee of $49 for Monthly plans. This fee is waived for all Yearly memberships.</p>
+                    </div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        Can I freeze my membership? <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes, members can freeze their account for up to 3 months per year for medical or travel reasons with proof.</p>
+                    </div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        Do you offer day passes? <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes! Day passes are available for $20. If you decide to join within 7 days, we deduct that amount from your first month.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="#" class="logo" style="font-size: 1.8rem;">IRON<span class="text-accent">FORGE</span></a>
+                    <p style="font-size: 0.9rem; margin-top: 10px;">The premier destination for those serious about fitness.</p>
+                    <div class="socials" style="margin-top: 20px;">
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 style="color:#fff;">EXPLORE</h4>
+                    <p><a href="index.html" style="color:#888; text-decoration:none;">Home</a></p>
+                    <p><a href="about.html" style="color:#888; text-decoration:none;">Facility</a></p>
+                </div>
+                <div>
+                    <h4 style="color:#fff;">MEMBERS</h4>
+                    <p><a href="login.html" style="color:#888; text-decoration:none;">Login</a></p>
+                    <p><a href="signup.html" style="color:#888; text-decoration:none;">Join</a></p>
+                </div>
+                <div>
+                    <h4 style="color:#fff;">CONTACT</h4>
+                    <p style="color:#888;">123 Iron Blvd, Metro City</p>
+                    <p style="color:#888;">hello@ironforge.com</p>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2025 IronForge Fitness. Built for Performance.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll Reveal
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal();
+
+        // Mobile Menu
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        const authButtons = document.querySelector('.auth-buttons');
+
+        menuToggle.addEventListener('click', () => {
+            if(navLinks.style.display === 'flex') {
+                navLinks.style.display = 'none';
+                authButtons.style.display = 'none';
+            } else {
+                navLinks.style.display = 'flex';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.position = 'absolute';
+                navLinks.style.top = '70px';
+                navLinks.style.left = '0';
+                navLinks.style.width = '100%';
+                navLinks.style.background = '#050505';
+                navLinks.style.padding = '20px';
+                
+                authButtons.style.display = 'flex';
+                authButtons.style.flexDirection = 'column';
+                authButtons.style.position = 'absolute';
+                authButtons.style.top = '250px'; 
+                authButtons.style.width = '100%';
+                authButtons.style.left = '0';
+                authButtons.style.padding = '0 20px';
+            }
+        });
+
+        // FAQ Toggle Logic
+        function toggleFaq(element) {
+            // Close all others first (Accordion style)
+            const allFaqs = document.querySelectorAll('.faq-item');
+            allFaqs.forEach(item => {
+                if(item !== element) {
+                    item.classList.remove('active');
+                }
+            });
+            // Toggle clicked
+            element.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

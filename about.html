@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | IronForge Fitness</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. SHARED CSS (SAME AS INDEX.HTML) --- */
+        :root {
+            --bg-body: #050505;
+            --bg-card: #121212;
+            --accent: #FF3B30;
+            --accent-glow: rgba(255, 59, 48, 0.4);
+            --text-white: #ffffff;
+            --text-gray: #a1a1a1;
+            --font-head: 'Teko', sans-serif;
+            --font-body: 'Manrope', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-white);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 1px; line-height: 1.1; }
+        h1 { font-size: 5rem; font-weight: 600; margin-bottom: 20px; }
+        h2 { font-size: 3.5rem; margin-bottom: 15px; }
+        h3 { font-size: 1.8rem; font-weight: 500; }
+        p { color: var(--text-gray); font-size: 1.1rem; max-width: 600px; margin-bottom: 20px; }
+        
+        .text-accent { color: var(--accent); }
+        .text-outline { -webkit-text-stroke: 1px #fff; color: transparent; }
+
+        /* Utilities */
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .section-pad { padding: 100px 0; }
+        .text-center { text-align: center; }
+
+        /* Animation Classes */
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 36px;
+            font-family: var(--font-body);
+            font-weight: 700;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: var(--transition);
+            display: inline-block;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: var(--accent); color: #fff; border: 1px solid var(--accent);
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .btn-primary:hover { background: transparent; color: var(--accent); transform: translateY(-2px); }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            padding: 20px 0;
+            background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .nav-wrapper { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: var(--font-head); font-size: 2.2rem; font-weight: 700; color: #fff; text-decoration: none; }
+        .logo i { color: var(--accent); margin-right: 5px; transform: rotate(-45deg); }
+        .nav-links { list-style: none; display: flex; gap: 40px; }
+        .nav-links a { color: var(--text-gray); text-decoration: none; font-weight: 500; transition: 0.3s; }
+        .nav-links a:hover { color: #fff; }
+        .auth-buttons { display: flex; gap: 20px; align-items: center; }
+
+        /* --- 2. ABOUT PAGE SPECIFIC STYLES --- */
+
+        /* About Hero */
+        .about-hero {
+            height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            /* Dark gym interior image */
+            background: url('https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?q=80&w=1469&auto=format&fit=crop') center/cover no-repeat;
+            background-attachment: fixed;
+        }
+        .about-overlay {
+            position: absolute; inset: 0;
+            background: rgba(5,5,5,0.7);
+        }
+        
+        /* Story Section */
+        .story-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+        }
+        .story-img-wrapper {
+            position: relative;
+        }
+        .story-img {
+            width: 100%; border-radius: 4px;
+            filter: grayscale(100%); transition: 0.5s;
+        }
+        .story-img-wrapper:hover .story-img { filter: grayscale(0%); }
+        
+        /* Floating "Since 2015" Badge */
+        .experience-badge {
+            position: absolute; bottom: -20px; right: -20px;
+            background: var(--accent); color: #fff;
+            padding: 30px; border-radius: 4px; text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .experience-badge span { font-size: 2.5rem; font-weight: 700; display: block; line-height: 1; font-family: var(--font-head); }
+
+        /* Values Grid */
+        .values-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px; margin-top: 50px;
+        }
+        .value-box {
+            background: var(--bg-card); padding: 30px; border-left: 3px solid var(--accent);
+        }
+        .value-box h4 { font-size: 1.5rem; margin-bottom: 10px; color: #fff; }
+
+        /* Trainers Section */
+        .trainer-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px; margin-top: 60px;
+        }
+        .trainer-card {
+            background: var(--bg-card); overflow: hidden; border-radius: 4px;
+            transition: var(--transition);
+        }
+        .trainer-card:hover { transform: translateY(-10px); }
+        .trainer-img {
+            width: 100%; height: 350px; object-fit: cover;
+            filter: contrast(1.1) saturate(0); transition: 0.5s;
+        }
+        .trainer-card:hover .trainer-img { filter: contrast(1) saturate(1); }
+        .trainer-info { padding: 25px; text-align: center; }
+        .trainer-role { color: var(--accent); font-size: 0.9rem; font-weight: 700; text-transform: uppercase; margin-bottom: 5px; display: block; }
+        .trainer-socials { margin-top: 15px; }
+        .trainer-socials i { color: #555; margin: 0 8px; cursor: pointer; transition: 0.3s; }
+        .trainer-socials i:hover { color: var(--accent); }
+
+        /* Footer (Same as index) */
+        footer { background: #000; padding: 80px 0 20px; border-top: 1px solid #1a1a1a; }
+        .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 40px; }
+        .footer-logo { font-family: var(--font-head); font-size: 2rem; color: #fff; margin-bottom: 20px; display: block; }
+        .socials a { color: #fff; margin-right: 15px; }
+        .copyright { text-align: center; border-top: 1px solid #1a1a1a; padding-top: 30px; color: #444; margin-top: 50px; font-size: 0.9rem; }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .story-grid { grid-template-columns: 1fr; }
+            .nav-links, .auth-buttons { display: none; }
+            .experience-badge { right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="navbar">
+        <div class="container nav-wrapper">
+            <a href="index.html" class="logo">
+                <i class="fas fa-dumbbell"></i> IRON<span class="text-accent">FORGE</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="about.html" style="color:#fff;">The Facility</a></li>
+                <li><a href="programs.html">Programs</a></li>
+                <li><a href="schedule.html">Timetable</a></li>
+                <li><a href="pricing.html">Membership</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <a href="login.html" style="color:white; text-decoration:none;">Login</a>
+                <a href="signup.html" class="btn btn-primary">Join Now</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="about-hero">
+        <div class="about-overlay"></div>
+        <div class="container text-center" style="position: relative; z-index: 2;">
+            <p class="text-accent" style="margin: 0 auto; font-weight: 700; letter-spacing: 2px;">THE ORIGIN STORY</p>
+            <h1>WHO WE <span class="text-outline">ARE</span></h1>
+        </div>
+    </header>
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="story-grid reveal">
+                <div class="story-content">
+                    <h2>MORE THAN <span class="text-accent">STEEL</span></h2>
+                    <p>IronForge was born out of frustration. We were tired of "health clubs" that felt more like social lounges than training grounds. We wanted a place where chalk was allowed, where dropping weights wasn't a crime, and where effort was the only currency accepted.</p>
+                    <p>Founded in 2015, we transformed an old industrial warehouse into what is now the city's premier strength and conditioning facility. We don't just house equipment; we house ambition.</p>
+                    
+                    <div class="values-grid">
+                        <div class="value-box">
+                            <h4>NO EGO</h4>
+                            <p style="font-size: 0.9rem; margin-bottom: 0;">We respect the effort, not the weight on the bar. Everyone starts somewhere.</p>
+                        </div>
+                        <div class="value-box">
+                            <h4>SCIENCE BASED</h4>
+                            <p style="font-size: 0.9rem; margin-bottom: 0;">No bro-science. Our programming is backed by physiological principles.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="story-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=1470&auto=format&fit=crop" alt="Gym Interior" class="story-img">
+                    <div class="experience-badge">
+                        <span>10+</span> YEARS
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-pad" style="background: #0f0f0f;">
+        <div class="container">
+            <div class="text-center reveal">
+                <p class="text-accent">THE SQUAD</p>
+                <h2>MEET THE <span class="text-outline">COACHES</span></h2>
+                <p style="margin: 0 auto;">Expert guidance to help you smash your plateaus.</p>
+            </div>
+
+            <div class="trainer-grid reveal">
+                <div class="trainer-card">
+                    <img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?q=80&w=1374&auto=format&fit=crop" class="trainer-img" alt="Trainer">
+                    <div class="trainer-info">
+                        <span class="trainer-role">Head Coach</span>
+                        <h3>ALEX STERLING</h3>
+                        <p style="font-size: 0.9rem;">Specializes in Hypertrophy & Body Recomposition.</p>
+                        <div class="trainer-socials">
+                            <i class="fab fa-instagram"></i>
+                            <i class="fab fa-twitter"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trainer-card">
+                    <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=1374&auto=format&fit=crop" class="trainer-img" alt="Trainer">
+                    <div class="trainer-info">
+                        <span class="trainer-role">Strength Coach</span>
+                        <h3>SARAH CONNOR</h3>
+                        <p style="font-size: 0.9rem;">Former Powerlifter. Expert in mechanics and compound lifts.</p>
+                        <div class="trainer-socials">
+                            <i class="fab fa-instagram"></i>
+                            <i class="fab fa-twitter"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trainer-card">
+                    <img src="https://images.unsplash.com/photo-1611672585731-fa10603fb9e0?q=80&w=1374&auto=format&fit=crop" class="trainer-img" alt="Trainer">
+                    <div class="trainer-info">
+                        <span class="trainer-role">Mobility & HIIT</span>
+                        <h3>MIKE ROSS</h3>
+                        <p style="font-size: 0.9rem;">Focuses on functional movement, speed, and injury prevention.</p>
+                        <div class="trainer-socials">
+                            <i class="fab fa-instagram"></i>
+                            <i class="fab fa-twitter"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="#" class="footer-logo">IRON<span class="text-accent">FORGE</span></a>
+                    <p style="font-size: 0.9rem;">The premier destination for those serious about fitness.</p>
+                    <div class="socials" style="margin-top: 20px;">
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 style="color:#fff;">EXPLORE</h4>
+                    <p><a href="index.html" style="color:#888; text-decoration:none;">Home</a></p>
+                    <p><a href="programs.html" style="color:#888; text-decoration:none;">Programs</a></p>
+                    <p><a href="pricing.html" style="color:#888; text-decoration:none;">Pricing</a></p>
+                </div>
+                <div>
+                    <h4 style="color:#fff;">MEMBERS</h4>
+                    <p><a href="login.html" style="color:#888; text-decoration:none;">Login</a></p>
+                    <p><a href="signup.html" style="color:#888; text-decoration:none;">Sign Up</a></p>
+                </div>
+                <div>
+                    <h4 style="color:#fff;">VISIT US</h4>
+                    <p style="color:#888;">123 Iron Blvd, Metro City</p>
+                    <p style="color:#888;">contact@ironforge.com</p>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2025 IronForge Fitness. Built for Performance.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal(); // Trigger on load
+    </script>
+</body>
+</html>
